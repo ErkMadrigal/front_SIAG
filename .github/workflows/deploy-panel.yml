@@ -1,11 +1,12 @@
 # Deploy del panel (Vue) sin conexiones entrantes al hosting:
-# al hacer push a master compila y publica el resultado en la rama "dist" de este mismo repo.
+# al hacer push a main compila y publica el resultado en la rama "dist" de este mismo repo.
 # Un cron en el cPanel de arma2 descarga esa rama y la copia a public_html/SIAG (sin tocar descarga/).
 name: Build panel (rama dist)
 
 on:
   push:
-    branches: [ master ]
+    branches: [ main ]
+  workflow_dispatch:
 
 permissions:
   contents: write
