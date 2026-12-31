@@ -48,6 +48,9 @@
       </div>
     </div>
 
+    <!-- PUBLICAR UNA VERSIÓN NUEVA (solo administradores) -->
+    <PublicarAppCard v-if="auth.esAdmin" :version-actual="est?.version" @publicado="cargar" />
+
     <!-- TAREAS PROGRAMADAS -->
     <div class="sec">
       <div class="sec-hdr"><i class="ti ti-clock-play"></i><span>Tareas programadas (crons)</span></div>
@@ -100,7 +103,11 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import { sistemaService } from '@/services/sistema.service.js'
+import PublicarAppCard from '@/components/ui/PublicarAppCard.vue'
+import { useAuthStore } from '@/stores/auth.js'
 
+
+const auth = useAuthStore()
 const est = ref(null)
 const error = ref('')
 const cargando = ref(false)

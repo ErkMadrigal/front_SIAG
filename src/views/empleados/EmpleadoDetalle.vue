@@ -165,6 +165,9 @@
           <button class="btn-sm" style="margin-left:8px" @click="showUbicaciones = true">
             <i class="ti ti-map-2"></i> Historial de ubicación
           </button>
+          <button v-if="auth.esAdmin" class="btn-sm" style="margin-left:8px" @click="showAuditoria = true">
+            <i class="ti ti-shield-check"></i> Auditoría de registros
+          </button>
         </div>
       </div>
     </div>
@@ -426,6 +429,7 @@
     </div>
   </Teleport>
   <EvidenciaModal v-if="evidenciaId" :asistencia-id="evidenciaId" @close="evidenciaId = null" />
+  <AuditoriaEmpleadoModal v-if="showAuditoria" :empleado-id="empleado.id" :nombre="empleado.nombreCompleto" @close="showAuditoria = false" />
 
   <!-- Modal mapa del registro -->
   <Teleport to="body">
@@ -467,6 +471,7 @@ import ModalIncidencia from '@/components/ui/ModalIncidencia.vue'
 import EnrolarRostro from '@/components/ui/EnrolarRostro.vue'
 import HistorialUbicacionModal from '@/components/ui/HistorialUbicacionModal.vue'
 import EvidenciaModal from '@/components/ui/EvidenciaModal.vue'
+import AuditoriaEmpleadoModal from '@/components/ui/AuditoriaEmpleadoModal.vue'
 import ExpedienteBanco from '@/components/ui/ExpedienteBanco.vue'
 import { useAuthStore } from '@/stores/auth.js'
 import PermisosAppModal from '@/components/ui/PermisosAppModal.vue'
@@ -702,6 +707,7 @@ function abrirMapa(r) { mapaRegistro.value = r }
 
 const showUbicaciones    = ref(false)
 const evidenciaId        = ref(null)
+const showAuditoria      = ref(false)
 const showHistorialModal = ref(false)
 const loadingHistorial   = ref(false)
 const historial          = ref([])
