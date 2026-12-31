@@ -269,6 +269,8 @@
 </template>
 
 <script setup>
+import { useDialog } from '@/composables/useDialog.js'
+const dialog = useDialog()
 import SearchSelect from '@/components/ui/SearchSelect.vue'
 import { usePermisos } from '@/composables/usePermisos.js'
 import { ref, computed, onMounted } from 'vue'
@@ -366,14 +368,19 @@ const filteredRows = computed(() => {
 // Aprobar / rechazar directo desde la fila
 async function decidirRapido(r, tipo) {
   const txt = tipo === 'aprobar' ? 'aprobar' : 'rechazar'
-  if (!window.confirm(`¿${txt.charAt(0).toUpperCase() + txt.slice(1)} la incidencia de ${r.nombre}?`)) return
+  const ok = await dialog.confirmar({
+    titulo: `${txt.charAt(0).toUpperCase() + txt.slice(1)} incidencia`,
+    mensaje: `¿${txt.charAt(0).toUpperCase() + txt.slice(1)} la incidencia de ${r.nombre}?`,
+    tipo: tipo === 'aprobar' ? 'exito' : 'peligro', confirmText: tipo === 'aprobar' ? 'Aprobar' : 'Rechazar',
+  })
+  if (!ok) return
   rapido.value = r.id
   try {
     if (tipo === 'aprobar') await incidenciasService.aprobar(r.id, '')
     else await incidenciasService.rechazar(r.id, '')
     await loadData()
   } catch (err) {
-    window.alert(err.response?.data?.message || `No se pudo ${txt} la incidencia`)
+    dialog.alerta({ titulo: 'No se pudo completar', mensaje: err.response?.data?.message || `No se pudo ${txt} la incidencia`, tipo: 'error' })
   } finally { rapido.value = null }
 }
 

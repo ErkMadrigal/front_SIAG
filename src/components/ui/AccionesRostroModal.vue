@@ -53,6 +53,8 @@
 </template>
 
 <script setup>
+import { useDialog } from '@/composables/useDialog.js'
+const dialog = useDialog()
 import { reactive, ref, onMounted } from 'vue'
 import { empleadosService } from '@/services/empleados.service.js'
 
@@ -78,7 +80,8 @@ onMounted(async () => {
   } catch { /* opcional */ }
 })
 async function borrarExtras() {
-  if (!window.confirm('¿Borrar las variantes aprendidas? Queda solo el rostro original.')) return
+  const ok = await dialog.confirmar({ titulo: 'Borrar variantes aprendidas', mensaje: 'Queda solo el rostro original.', tipo: 'peligro', confirmText: 'Borrar' })
+  if (!ok) return
   borrandoExtras.value = true
   try { await empleadosService.borrarRostroExtras(props.idEmpleado); extras.lista = [] }
   finally { borrandoExtras.value = false }

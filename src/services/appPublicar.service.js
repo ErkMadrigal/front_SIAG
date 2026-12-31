@@ -1,6 +1,6 @@
 import api from './api.js'
 
-export const TROZO = 1536 * 1024   // 1.5 MB por petición: cabe en cualquier hosting
+export const TROZO = 512 * 1024   // 512 KB por petición: cabe aunque el hosting limite upload_max_filesize a 1 MB
 
 export const appPublicarService = {
   /** Sube un trozo del APK (multipart). */

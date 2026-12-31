@@ -103,11 +103,13 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import { sistemaService } from '@/services/sistema.service.js'
+import { useDialog } from '@/composables/useDialog.js'
 import PublicarAppCard from '@/components/ui/PublicarAppCard.vue'
 import { useAuthStore } from '@/stores/auth.js'
 
 
 const auth = useAuthStore()
+const dialog = useDialog()
 const est = ref(null)
 const error = ref('')
 const cargando = ref(false)
@@ -127,7 +129,7 @@ const OPCIONES = {
 
 async function ejecutar(t) {
   if (corriendo.value) return
-  if (CONFIRMA[t.clave] && !window.confirm(CONFIRMA[t.clave])) return
+  if (CONFIRMA[t.clave] && !(await dialog.confirmar({ titulo: t.nombre || 'Ejecutar tarea', mensaje: CONFIRMA[t.clave], tipo: 'aviso', confirmText: 'Ejecutar' }))) return
   corriendo.value = t.clave
   resultado.value = null
   try {

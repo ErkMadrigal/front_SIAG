@@ -93,6 +93,9 @@
 <script setup>
 import { reactive, ref, computed, watch } from 'vue'
 import { appPublicarService, TROZO } from '@/services/appPublicar.service.js'
+import { useDialog } from '@/composables/useDialog.js'
+
+const dialog = useDialog()
 
 const props = defineProps({ versionActual: { type: Object, default: null } })
 const emit = defineEmits(['publicado'])
@@ -148,7 +151,12 @@ async function subirTrozo(args, intentos = 4) {
 
 async function publicar() {
   if (!puede.value) return
-  if (!confirm(`¿Publicar la versión ${f.versionName} (código ${f.versionCode})? Los teléfonos empezarán a recibir la actualización.`)) return
+  const ok = await dialog.confirmar({
+    titulo: `Publicar la versión ${f.versionName}`,
+    mensaje: `Código ${f.versionCode}${f.obligatoria ? ' · actualización OBLIGATORIA' : ''}.\nLos teléfonos empezarán a recibir la actualización.`,
+    tipo: f.obligatoria ? 'aviso' : 'info', confirmText: 'Publicar', cancelText: 'Cancelar',
+  })
+  if (!ok) return
   subiendo.value = true; hecho.value = false; esError.value = false; progreso.value = 0; subidos.value = 0; velocidad.value = ''
   msg.value = ''; fase.value = 'Subiendo el APK…'
   const total = archivo.value.size, id = unId(), n = trozos.value

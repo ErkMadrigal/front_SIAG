@@ -276,6 +276,8 @@
 </template>
 
 <script setup>
+import { useDialog } from '@/composables/useDialog.js'
+const dialog = useDialog()
 import { ref, computed, onMounted } from 'vue'
 import { useUiStore } from '@/stores/ui.js'
 import { nominaFatigaService } from '@/services/Nominafatiga.service.js'
@@ -435,7 +437,7 @@ async function aprobar() {
 
 async function rechazar() {
   if (!modalNomina.value) return
-  const comentario = prompt('Motivo del rechazo:')
+  const comentario = await dialog.pedir({ titulo: 'Rechazar', mensaje: 'Indica el motivo del rechazo.', placeholder: 'Motivo del rechazo', tipo: 'peligro', confirmText: 'Rechazar', obligatorio: true })
   if (comentario === null) return
   try {
     await nominaFatigaService.rechazar(modalNomina.value.id, comentario)

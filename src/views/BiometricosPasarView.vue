@@ -1,4 +1,6 @@
 <script setup>
+import { useDialog } from '@/composables/useDialog.js'
+const dialog = useDialog()
 import { ref, computed, onMounted } from 'vue'
 import { biometricosService as svc } from '@/services/biometricos.service'
 import { lectorBiometricoService as lector } from '@/services/lectorBiometrico.service'
@@ -118,7 +120,12 @@ async function ligar(emp) {
 
 async function pasar() {
   if (!marcados.value.length || !destinos.value.length) { error.value = 'Elige personas y equipos destino'; return }
-  if (!confirm(`Pasar ${marcados.value.length} persona(s) de ${nombreEq(sel.value)} a ${destinos.value.length} equipo(s)?`)) return
+  const ok = await dialog.confirmar({
+    titulo: 'Pasar personas',
+    mensaje: `Pasar ${marcados.value.length} persona(s) de ${nombreEq(sel.value)} a ${destinos.value.length} equipo(s).`,
+    tipo: 'info', confirmText: 'Pasar',
+  })
+  if (!ok) return
   enviando.value = true; error.value = ''; resultado.value = []
   try { resultado.value = await svc.gwPasar({ origen: sel.value, empleados: marcados.value, destinos: destinos.value }) }
   catch (e) { error.value = msg(e) }

@@ -93,7 +93,7 @@ async function aprobar(d) {
   catch (err) { error.value = err.response?.data?.message || 'No se pudo aprobar' }
 }
 async function rechazar(d) {
-  const motivo = prompt('Motivo del rechazo (opcional):', '')
+  const motivo = await dialog.pedir({ titulo: 'Rechazar documento', mensaje: 'Puedes indicar el motivo (opcional).', placeholder: 'Motivo del rechazo', tipo: 'peligro', confirmText: 'Rechazar' })
   if (motivo === null) return
   try { await empleadosService.rechazarDocumento(d.id, motivo); await cargarDocs() }
   catch (err) { error.value = err.response?.data?.message || 'No se pudo rechazar' }
